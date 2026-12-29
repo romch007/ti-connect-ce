@@ -22,12 +22,31 @@ jobs:
           }
 
       - name: Pack
-        run: choco pack
+        run: choco pack --verbose
 
       - name: Test install
-        run: choco install ti-connect-ce --source . -y
+        id: test_install
+        timeout-minutes: 15
+        run: choco install ti-connect-ce --source . -y --verbose
+
+      # Only for install failures: Chocolatey's log of the push step must not be uploaded.
+      - name: Collect install logs
+        if: failure() && steps.test_install.outcome == 'failure'
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $dest = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\install-logs"
+          Get-ChildItem $env:TEMP -Recurse -Filter '*MsiInstall.log' -ErrorAction SilentlyContinue | Copy-Item -Destination $dest
+          Copy-Item "$env:ChocolateyInstall\logs\chocolatey.log", "$env:SystemRoot\INF\setupapi.dev.log" -Destination $dest
+          exit 0
+
+      - name: Upload install logs
+        if: failure() && steps.test_install.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-logs
+          path: ${{ runner.temp }}/install-logs
 
       - name: Push
-        run: choco push --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY
+        run: choco push --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY --verbose
         env:
           CHOCO_API_KEY: ${{ secrets.CHOCO_API_KEY }}
