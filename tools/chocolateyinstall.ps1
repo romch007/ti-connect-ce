@@ -1,7 +1,7 @@
 ﻿
 $ErrorActionPreference = 'Stop';
 $toolsDir   = "$(Split-Path -parent $MyInvocation.MyCommand.Definition)"
-$url        = 'https://education.ti.com/download/en/ed-tech/13312F7CEC074A2DAFD7EE5646129839/ED1E518242A346209F6B8DFEA1087640/TIConnectCE-6.0.4.688.msi'
+$url        = 'https://d13g8g4x8s9rc1.cloudfront.net/downloads/files/cdn/ti-connect/6.1/TIConnectCE-6.1.0.712.msi'
 
 Start-ChocolateyProcessAsAdmin "certutil -addstore 'TrustedPublisher' '$toolsDir\texas.cer'"
 
@@ -13,7 +13,7 @@ $packageArgs = @{
 
   softwareName  = 'ti-connect-ce*'
 
-  checksum      = 'DC8852E06678F345347436DE99DE858D66B16E0F22240E0F90881C9CFE75DD1C'
+  checksum      = '599C2AAED11115B48872EE1CE03BD6456B2343B61C9AAC695AB05336B7F8C49D'
   checksumType  = 'sha256'
 
   silentArgs    = "/qn /norestart /l*v `"$($env:TEMP)\$($packageName).$($env:chocolateyPackageVersion).MsiInstall.log`""
